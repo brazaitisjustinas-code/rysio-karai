@@ -128,7 +128,7 @@ function rkServer(store, cfg) {
       if (best) t.name = best;
     });
     s.game.companies.forEach(function (c) { var t = team(s, c.id); c.name = t.name; });
-    log(s, 'Žaidimas pradėtas: ' + n + ' įmonės, ' + Object.keys(s.players).length + ' žaidėjai.');
+    log(s, 'Žaidimas pradėtas: ' + E.kiek(n, 'įmonė', 'įmonės', 'įmonių') + ', ' + E.kiek(Object.keys(s.players).length, 'žaidėjas', 'žaidėjai', 'žaidėjų') + '.');
   }
   function startRound(s) {
     s.round++;
@@ -386,7 +386,7 @@ function rkServer(store, cfg) {
     var bestSeg = null, worstSeg = null; D.segments.forEach(function (sg) { var v = r.segShare[sg.id]; if (!bestSeg || v > r.segShare[bestSeg.id]) bestSeg = sg; if (!worstSeg || v < r.segShare[worstSeg.id]) worstSeg = sg; });
     L.push('Stipriausias segmentas – ' + bestSeg.name.toLowerCase() + ' (' + Math.round(r.segShare[bestSeg.id] * 100) + ' %), silpniausias – ' + worstSeg.name.toLowerCase() + ' (' + Math.round(r.segShare[worstSeg.id] * 100) + ' %).');
     block('cso', mr.priceWar ? 'kainu-karas' : Math.abs(pc) > 0.001 ? 'elastingumas' : 'diferenciacija', L,
-      mr.priceWar ? 'Vietoje dar vieno kainų mažinimo apsvarstykite planą ' + worstSeg.name.toLowerCase() + ' segmentui (diferenciacija).' : 'Pasižiūrėkite, ar ' + worstSeg.name.toLowerCase() + ' segmentui netrūksta tinkamo plano.');
+      mr.priceWar ? 'Vietoje dar vieno kainų mažinimo apsvarstykite planą segmentui „' + worstSeg.name.toLowerCase() + '“ (diferenciacija).' : 'Pasižiūrėkite, ar segmentui „' + worstSeg.name.toLowerCase() + '“ netrūksta tinkamo plano.');
     // CTO
     L = []; var tc = delta(cf.tech), techSpend = r.spend.tech + r.spend.infra;
     if (techSpend > 0) {
@@ -401,8 +401,8 @@ function rkServer(store, cfg) {
       r.load > 0.95 ? 'Tinklas beveik pilnas – reikia bokštų ar modernizavimo, kitaip kris kokybė.' : r.gen <= era(s).gen ? 'Apsvarstykite naujos kartos ryšį – pionieriai moka brangiau, bet laimi klientų.' : 'Pažiūrėkite į regionus: ten konkurencija mažesnė.');
     // CFO
     L = []; var prev = c.hist.length >= 2 ? c.hist[c.hist.length - 2] : null;
-    if (prev) { var rg = (r.fin.revenue - prev.revenue) / Math.max(1, prev.revenue); L.push('Pajamos ' + (rg >= 0 ? 'padidėjo ' : 'sumažėjo ') + Math.abs(Math.round(rg * 100)) + ' %, grynasis pelnas ' + money(r.fin.net) + ' (marža ' + Math.round(r.fin.margin * 100) + ' %).'); }
-    else L.push('Pajamos ' + money(r.fin.revenue) + ', grynasis pelnas ' + money(r.fin.net) + ' (marža ' + Math.round(r.fin.margin * 100) + ' %).');
+    if (prev) { var rg = (r.fin.revenue - prev.revenue) / Math.max(1, prev.revenue); L.push('Pajamos ' + (rg >= 0 ? 'padidėjo ' : 'sumažėjo ') + Math.abs(Math.round(rg * 100)) + ' %, grynasis ' + (r.fin.net >= 0 ? 'pelnas ' : 'nuostolis ') + money(Math.abs(r.fin.net)) + ' (marža ' + Math.round(r.fin.margin * 100) + ' %).'); }
+    else L.push('Pajamos ' + money(r.fin.revenue) + ', grynasis ' + (r.fin.net >= 0 ? 'pelnas ' : 'nuostolis ') + money(Math.abs(r.fin.net)) + ' (marža ' + Math.round(r.fin.margin * 100) + ' %).');
     L.push('Pinigų srautai: iš veiklos ' + money(r.fin.cfo) + ', investicijoms ' + money(r.fin.cfi) + ', finansavimas ' + money(r.fin.cff) + '. Pinigų likutis ' + money(r.fin.cash) + '.');
     if (r.fin.net > 0 && r.fin.cash < r.fin.cashStart) L.push('Įmonė pelninga, bet pinigų sumažėjo – investicijos ir paskolų grąžinimas nėra pelno sąnaudos, bet atima pinigus.');
     if (r.fin.emergency > 0) L.push('Pinigų pritrūko – buvo paimta brangi kredito linija. Tai likvidumo problema.');
@@ -413,7 +413,7 @@ function rkServer(store, cfg) {
     // CEO
     L = [];
     var appr = s.props.filter(function (p) { return p.team === t.id && p.status === 'approved'; }).length, rej = s.props.filter(function (p) { return p.team === t.id && p.status === 'rejected'; }).length, exp = s.props.filter(function (p) { return p.team === t.id && p.status === 'expired'; }).length;
-    L.push('Patvirtinote ' + appr + ' pasiūlymus, atmetėte ' + rej + (exp ? ', nespėti patvirtinti ' + exp : '') + '.');
+    L.push('Patvirtinta pasiūlymų: ' + appr + ', atmesta: ' + rej + (exp ? ', nespėta patvirtinti: ' + exp : '') + '.');
     L.push('Rinkos dalis ' + shareTxt + ', ' + r.rank + ' vieta. Balansuotas įvertinimas skaičiuojamas žaidimo pabaigoje.');
     if (t.strategy) { var st = D.strategies.filter(function (x) { return x.id === t.strategy; })[0]; if (st) L.push('Jūsų strategija: „' + st.name + '“.'); }
     r.notes.filter(function (n) { return /Konkurencijos taryba|kartel|bankrut|Pinigų pritrūko|aukcione/.test(n); }).forEach(function (n) { L.push('Svarbu: ' + n); });
@@ -449,10 +449,10 @@ function rkServer(store, cfg) {
     var cashProblem = rs.filter(function (r) { return r.fin.net > 0 && r.fin.emergency > 0; })[0];
     if (cashProblem) { lines.push('„' + name(cashProblem.id) + '“ buvo pelninga, bet pritrūko pinigų – puikus pelno ir pinigų srautų skirtumo pavyzdys.'); qs.push('Kaip pelninga įmonė gali pritrūkti pinigų?'); }
     lines.push('HHI = ' + mr.hhi + ' (' + (mr.hhi < 1500 ? 'mažai koncentruota' : mr.hhi < 2500 ? 'vidutiniškai koncentruota' : 'labai koncentruota') + ' rinka), CR2 = ' + Math.round(mr.cr2 * 100) + ' %. ' + (Math.max.apply(null, rs.map(function (r) { return r.share; })) > 2 * Math.min.apply(null, rs.map(function (r) { return r.share; })) ? 'Oligopolija tampa asimetrinė.' : 'Oligopolija kol kas simetrinė.'));
-    mr.council.fines.forEach(function (f) { lines.push('Konkurencijos taryba: „' + name(f.id) + '“ – ' + f.reason.toLowerCase() + (f.amount ? ', bauda ' + money(f.amount) : '') + (f.leniency ? ' (' + f.leniency + ')' : '') + '.'); });
+    mr.council.fines.forEach(function (f) { lines.push('Konkurencijos taryba: „' + name(f.id) + '“ – ' + f.reason.toLowerCase() + (f.amount ? ', bauda ' + money(f.amount) : '') + (f.leniency ? ' (' + f.leniency.charAt(0).toLowerCase() + f.leniency.slice(1) + ')' : '') + '.'); });
     if (mr.council.fines.length) qs.push('Kodėl kartelio dalyviui apsimoka pirmam pranešti Konkurencijos tarybai?');
-    if (mr.suspicion.length && !mr.council.fines.length) lines.push('Taryba stebi panašias ' + mr.suspicion.map(function (x) { return '„' + name(x.a) + '“ ir „' + name(x.b) + '“'; }).join(', ') + ' kainas, bet be susitarimo įrodymų baudų neskiria (nebylus koordinavimas nėra pažeidimas).');
-    (mr.auctions || []).forEach(function (au) { lines.push(D.genNames[au.gen] + ' aukcionas: ' + au.slots + ' licencijos, ' + au.bids.length + ' pasiūlymai. Laimėjo: ' + (au.winners.map(name).join(', ') || 'niekas') + '.'); qs.push('Kiek verta mokėti už ribotą išteklių (licenciją), kurio be jos negausi?'); });
+    if (mr.suspicion.length && !mr.council.fines.length) lines.push('Taryba stebi panašias įmonių kainas (' + mr.suspicion.slice(0, 3).map(function (x) { return '„' + name(x.a) + '“ ir „' + name(x.b) + '“'; }).join('; ') + (mr.suspicion.length > 3 ? '; ir dar ' + E.kiek(mr.suspicion.length - 3, 'pora', 'poros', 'porų') : '') + '), bet be susitarimo įrodymų baudų neskiria (nebylus koordinavimas nėra pažeidimas).');
+    (mr.auctions || []).forEach(function (au) { lines.push(D.genNames[au.gen] + ' aukcionas: ' + E.kiek(au.slots, 'licencija', 'licencijos', 'licencijų') + ', ' + E.kiek(au.bids.length, 'pasiūlymas', 'pasiūlymai', 'pasiūlymų') + '. Laimėjo: ' + (au.winners.map(name).join(', ') || 'niekas') + '.'); qs.push('Kiek verta mokėti už ribotą išteklių (licenciją), kurio be jos negausi?'); });
     qs.push('Ar vartotojai laimėjo dėl šiame raunde priimtų sprendimų? (vid. kaina ' + dec2(mr.avgPrice) + ' €, pasitenkinimas ' + Math.round(mr.avgSat) + '/100)');
     var DQ = ['Kodėl rinkoje nėra dešimties mobiliojo ryšio tinklų operatorių?', 'Ar įmanoma, kad dvi įmonės konkuruotų stipriau nei dešimt?', 'Ar valstybė turėtų riboti didelių įmonių susijungimus?', 'Ar kainų karas visada naudingas vartotojams?', 'Kokiais būdais mažesnė įmonė galėtų konkuruoti oligopolinėje rinkoje?'];
     while (qs.length < 3) qs.push(DQ[(s.round + qs.length) % DQ.length]);
@@ -482,7 +482,7 @@ function rkServer(store, cfg) {
       B.alive = false; B.subs = {}; D.segments.forEach(function (sg) { B.subs[sg.id] = 0; }); B.cash = 0; B.debt = 0; B.infra = 0; B.intangible = 0; B.deposits = 0; B.mergedInto = A.id;
       m.status = 'done';
       members(s, m.to).forEach(function (p) { p.team = m.from; p.subsidiary = m.to; notify(s, p.id, 'Jūsų įmonę įsigijo „' + team(s, m.from).name + '“. Tapote dukterinės bendrovės vadovais – toliau dirbate įsigijusioje komandoje.'); });
-      log(s, 'Susijungimas: „' + team(s, m.from).name + '“ įsigijo „' + team(s, m.to).name + '“ už ' + money(m.price) + '.');
+      log(s, 'Susijungimas: „' + team(s, m.from).name + '“ įsigijo įmonę „' + team(s, m.to).name + '“ už ' + money(m.price) + '.');
       s.glossary = uniq(s.glossary.concat(['susijungimai']));
     });
   }
@@ -771,7 +771,7 @@ function rkServer(store, cfg) {
       }
       var need = needCash({ action: q.action, approvedCost: newCost });
       var left = budgetOf(s, p.team, 0, q.id);
-      if (need > 0 && need > left + 1) err('Nepakanka pinigų: liko ' + money(left) + ', reikia ' + money(need) + '. Sumažink sumą, atmesk kitus pasiūlymus arba paprašyk CFO pasiūlyti paskolą.');
+      if (need > 0 && need > left + 1) err('Nepakanka pinigų: liko ' + money(left) + ', reikia ' + money(need) + '. Sumažink sumą, atmesk kitus pasiūlymus arba ' + (roleHolders(s, p.team, 'cfo').length ? 'paprašyk CFO pasiūlyti paskolą' : 'pasiūlyk paskolą (skiltyje „Mano veiksmai“)') + '.');
       if (a.id === 'f_loan' && newCost > E.loanLimit(c) - c.debt - approvedLoans(s, p.team, q.id)) err('Bankas tiek neskolins: paskolų riba ' + money(Math.max(0, E.loanLimit(c) - c.debt)) + '.');
       if (a.id === 's_price') s.props.forEach(function (x) { if (x.team === p.team && x.action === 's_price' && x.status === 'approved' && x.id !== q.id) x.status = 'replaced'; });
       if (a.id === 'f_repay' && newCost > c.debt) err('Skola tik ' + money(c.debt) + '.');
@@ -822,8 +822,8 @@ function rkServer(store, cfg) {
       if (s.cartels.some(function (k) { return k.from === p.team && k.to === toTeam && (k.status === 'offered' || k.status === 'active'); })) err('Toks pasiūlymas jau yra.');
       var k = { id: 'k' + (s.cartels.length + 1), type: type, from: p.team, to: toTeam, floor: type === 'kainos' ? Math.max(5, Math.min(60, Number(floor) || company(s, p.team).price)) : null, status: 'offered', round: s.round, reports: [], age: 0 };
       s.cartels.push(k);
-      notifyTeam(s, toTeam, 'Gautas slaptas pasiūlymas iš „' + team(s, p.team).name + '“. Žiūrėk skiltį „Konkurentai“.', 'ceo');
-      log(s, '„' + team(s, p.team).name + '“ pasiūlė „' + team(s, toTeam).name + '“ draudžiamą susitarimą: ' + typeName(type) + '.');
+      notifyTeam(s, toTeam, 'Gautas slaptas pasiūlymas iš įmonės „' + team(s, p.team).name + '“. Žiūrėk skiltį „Konkurentai“.', 'ceo');
+      log(s, '„' + team(s, p.team).name + '“ pasiūlė įmonei „' + team(s, toTeam).name + '“ draudžiamą susitarimą: ' + typeName(type) + '.');
       return view(s, p);
     });
   };
@@ -840,7 +840,7 @@ function rkServer(store, cfg) {
       }
       if (k.to !== p.team || k.status !== 'offered') err('Atsakyti nebegalima.');
       if (answer === 'accept') { k.status = 'active'; notifyTeam(s, k.from, '„' + team(s, k.to).name + '“ priėmė pasiūlymą.', 'ceo'); log(s, 'Kartelis sudarytas: ' + team(s, k.from).name + ' + ' + team(s, k.to).name + ' (' + typeName(k.type) + ').'); }
-      else if (answer === 'report') { k.status = 'reported'; s.attempts.push({ from: k.from, round: s.round }); notifyTeam(s, k.from, 'Konkurentas atmetė pasiūlymą ir pranešė Konkurencijos tarybai!', 'ceo'); log(s, '„' + team(s, k.to).name + '“ pranešė apie „' + team(s, k.from).name + '“ pasiūlymą Konkurencijos tarybai.'); }
+      else if (answer === 'report') { k.status = 'reported'; s.attempts.push({ from: k.from, round: s.round }); notifyTeam(s, k.from, 'Konkurentas atmetė pasiūlymą ir pranešė Konkurencijos tarybai!', 'ceo'); log(s, '„' + team(s, k.to).name + '“ pranešė apie įmonės „' + team(s, k.from).name + '“ pasiūlymą Konkurencijos tarybai.'); }
       else { k.status = 'rejected'; notifyTeam(s, k.from, '„' + team(s, k.to).name + '“ atmetė pasiūlymą.', 'ceo'); }
       return view(s, p);
     });

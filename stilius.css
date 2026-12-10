@@ -268,6 +268,8 @@ td.num, th.num { text-align: right; font-family: var(--mono); white-space: nowra
   .share-bar { grid-template-columns: 96px 1fr 84px; }
   .kpi .v { font-size: 18px; }
   .big-code { font-size: 44px; }
+  /* dviejų stulpelių išdėstymai su šonine juosta telefone – vienas po kito */
+  .grid2[style*="minmax("] { grid-template-columns: minmax(0, 1fr) !important; }
 }
 @media print {
   body { background: #fff; color: #000; } #bg, .topbar, .tabs, .btn, .no-print { display: none !important; }
