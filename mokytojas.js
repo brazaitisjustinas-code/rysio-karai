@@ -101,7 +101,7 @@ var Teacher = (function () {
     h += '<div class="card hl"><div class="row" style="align-items:flex-start"><div id="qrBox" class="qr"></div><div class="grow"><h4>Prisijungimo kodas</h4><div class="big-code">' + esc(T.code) + '</div>' +
       '<p class="small dim" style="margin-top:8px">Mokiniai atsidaro <span class="mono" style="color:var(--white)">' + esc(link.split('?')[0]) + '</span> ir įveda kodą arba nuskaito QR kodą.</p>' +
       '<div class="row" style="gap:8px"><button class="btn sm sec" data-copy="' + esc(link) + '">' + ic('globe') + ' Kopijuoti nuorodą</button><a class="btn sm ghost" href="?ekranas" target="_blank" rel="noopener">' + ic('screen') + ' Atidaryti projektoriaus ekraną</a></div></div></div></div>';
-    h += '<div class="card"><div class="card-head">' + ic('users') + '<h3>Komandos (' + T.players.length + ' žaidėjai)</h3></div>';
+    h += '<div class="card"><div class="card-head">' + ic('users') + '<h3>Komandos (' + RKEngine.kiek(T.players.length, 'žaidėjas', 'žaidėjai', 'žaidėjų') + ')</h3></div>';
     h += '<p class="small dim">Mokiniai patys renkasi komandą ir pareigas. Galite perkelti žaidėją arba paskirti pareigas. Komandoje rekomenduojama 4–5 nariai; jei narių 4, finansų vadovo darbus atlieka generalinis direktorius.</p>';
     h += '<div class="grid2">' + T.teams.map(function (t) {
       var ms = T.players.filter(function (p) { return p.team === t.id; });
@@ -221,7 +221,7 @@ var Teacher = (function () {
       h += '<div class="grid2" style="margin-top:14px">';
       if ((m.events || []).length) h += '<div class="card"><h3>' + ic('bolt') + ' Įvykiai</h3>' + m.events.map(function (id) { var d = RK.eventDef(id); return d ? '<p class="small"><b>' + esc(d.name) + '.</b> <span class="dim">' + esc(d.text) + '</span></p>' : ''; }).join('') + '</div>';
       if (fines.length) h += '<div class="card" style="border-color:var(--coral)"><h3>' + ic('law') + ' Konkurencijos taryba</h3>' + fines.map(function (f) { return '<p class="small"><b>„' + esc(tname(f.id)) + '“</b> – ' + (f.leniency ? 'atleista nuo baudos (pranešė pati)' : 'bauda ' + RK.money(f.amount)) + '. <span class="dim">' + esc(f.reason || '') + '</span></p>'; }).join('') + '</div>';
-      if ((m.auctions || []).length) h += '<div class="card"><h3>' + ic('signal') + ' Spektro aukcionai</h3>' + m.auctions.map(function (a) { return '<p class="small"><b>' + esc(D.genNames[a.gen] || a.gen + 'G') + ':</b> ' + (a.winners && a.winners.length ? 'laimėjo ' + a.winners.map(function (w) { return '„' + esc(tname(w.id || w)) + '“'; }).join(', ') : 'laimėtojų nėra') + ' (' + (a.bids ? a.bids.length : a.n || 0) + ' statymai, ' + a.slots + ' licencijos).</p>'; }).join('') + '</div>';
+      if ((m.auctions || []).length) h += '<div class="card"><h3>' + ic('signal') + ' Spektro aukcionai</h3>' + m.auctions.map(function (a) { return '<p class="small"><b>' + esc(D.genNames[a.gen] || a.gen + 'G') + ':</b> ' + (a.winners && a.winners.length ? 'laimėjo ' + a.winners.map(function (w) { return '„' + esc(tname(w.id || w)) + '“'; }).join(', ') : 'laimėtojų nėra') + ' (' + RKEngine.kiek(a.bids ? a.bids.length : a.n || 0, 'statymas', 'statymai', 'statymų') + ', ' + RKEngine.kiek(a.slots, 'licencija', 'licencijos', 'licencijų') + ').</p>'; }).join('') + '</div>';
       h += '</div>';
     }
     return h;

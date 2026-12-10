@@ -10,7 +10,7 @@ var MOKYTOJO_PIN = '__PIN__';
 var TRUMPA_NUORODA = '';
 
 /* ---------- saugykla: CacheService (greita) + Google lentelė (patikima) ---------- */
-var CHUNK_CACHE = 90000, CHUNK_CELL = 45000, TTL = 21600;
+var CHUNK_CACHE = 60000, CHUNK_CELL = 45000, TTL = 21600;
 function ss_() {
   var ss = null;
   try { ss = SpreadsheetApp.getActiveSpreadsheet(); } catch (e) {}

@@ -378,7 +378,7 @@ var RKEngine = (function () {
         var v80 = c.infra * 0.8; c.infra -= v80; c.infraGross *= 0.2; finFlows[i].sale += v80 * 0.7; finFlows[i].saleLoss += v80 * 0.3; c.mvno = true;
         var host = null; cs.forEach(function (o) { if (o !== c && o.alive && !o.mvno && (!host || avgCoverage(o) > avgCoverage(host))) host = o; });
         if (host) c.cov = clone(host.cov); c.capacity = 10000000;
-        R[i].notes.push('Tapote virtualiu operatoriumi: naudojatės „' + (host ? host.name : 'kito operatoriaus') + '“ tinklu, pardavėte didžiąją dalį infrastruktūros.'); R[i].concepts.push('barjerai');
+        R[i].notes.push('Tapote virtualiu operatoriumi: naudojatės ' + (host ? 'įmonės „' + host.name + '“' : 'kito operatoriaus') + ' tinklu, pardavėte didžiąją dalį infrastruktūros.'); R[i].concepts.push('barjerai');
       }
       if (id === 'f_sell') {
         var pct = clamp(Number(p.pct) || 20, 10, 40) / 100, val = c.infra * pct;
@@ -673,8 +673,8 @@ var RKEngine = (function () {
       // užbaigti projektai (veiks nuo kitų metų)
       c.projects = (c.projects || []).filter(function (p) {
         if (p.after > r) return true;
-        if (p.type === 'gen') { c.gen = Math.max(c.gen, p.gen); c.pendingGen = 0; c.capacity *= 1.45; c.quality = clamp(c.quality + 10, 0, 100); R[i].notes.push(p.name + ' baigtas: nuo kitų metų veikia ' + D.genNames[p.gen] + ' tinklas.'); }
-        if (p.type === 'flag') { c.flags[p.flag] = true; if (p.flag === 'fiber') c.capacity += 30000; if (p.flag === 'dc') c.quality = clamp(c.quality + 4, 0, 100); R[i].notes.push(p.name + ' – paleista, veiks nuo kitų metų.'); }
+        if (p.type === 'gen') { c.gen = Math.max(c.gen, p.gen); c.pendingGen = 0; c.capacity *= 1.45; c.quality = clamp(c.quality + 10, 0, 100); R[i].notes.push('Projektas „' + p.name + '“ baigtas: nuo kitų metų veikia ' + D.genNames[p.gen] + ' tinklas.'); }
+        if (p.type === 'flag') { c.flags[p.flag] = true; if (p.flag === 'fiber') c.capacity += 30000; if (p.flag === 'dc') c.quality = clamp(c.quality + 4, 0, 100); R[i].notes.push('Projektas „' + p.name + '“ baigtas: paslauga veiks nuo kitų metų.'); }
         return false;
       });
       c.satisfaction = clamp(c.satisfaction, 5, 100);
@@ -774,6 +774,11 @@ var RKEngine = (function () {
     if (a >= 1e3) return s + Math.round(a / 1e3) + ' tūkst. €';
     return s + Math.round(a) + ' €';
   }
+  // skaičius su tinkama daiktavardžio forma: kiek(1, 'žaidėjas', 'žaidėjai', 'žaidėjų') → „1 žaidėjas“
+  function kiek(n, one, few, many) {
+    var a = Math.abs(Math.round(n)), d = a % 10, h = a % 100;
+    return n + ' ' + (d === 1 && h !== 11 ? one : d >= 2 && (h < 10 || h > 20) ? few : many);
+  }
 
   /* ---------- balansuotas įvertinimas ---------- */
   function balancedScores(companies, market) {
@@ -794,7 +799,7 @@ var RKEngine = (function () {
   }
 
   return {
-    data: D, clone: clone, clamp: clamp, rng: rng, hash: hash, money: money, eraFor: eraFor,
+    data: D, clone: clone, clamp: clamp, rng: rng, hash: hash, money: money, kiek: kiek, eraFor: eraFor,
     newMarket: newMarket, newCompany: newCompany, computeRound: computeRound, actionCost: actionCost, availability: availability,
     rollMarketEvents: rollMarketEvents, eventFx: eventFx, totalSubs: totalSubs, avgCoverage: avgCoverage, ruralCoverage: ruralCoverage,
     loanLimit: loanLimit, marketCtx: marketCtx, balancedScores: balancedScores, qualityEff: qualityEff, load: load, techScore: techScore, variety: variety, ACT: ACT, SEGREG: SEGREG
