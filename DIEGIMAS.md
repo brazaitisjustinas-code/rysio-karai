@@ -2,7 +2,7 @@
 
 Oligopolinės konkurencijos simuliacija: komandos po 4–5 mokinius valdo telekomunikacijų bendroves 1988–2030 m. Signalijos rinkoje.
 
-- **Mokiniams:** https://brazaitisjustinas-code.github.io/rysio-karai/
+- **Mokiniams:** https://brazaitisjustinas-code.github.io/rysio-karai/ (trumpa nuoroda, rodoma šalia QR kodo: https://tinyurl.com/ryskarai, keičiama faile `config.js`, `TRUMPA_NUORODA`)
 - **Mokytojui:** https://brazaitisjustinas-code.github.io/rysio-karai/?mokytojas
 - **Projektoriui:** https://brazaitisjustinas-code.github.io/rysio-karai/?ekranas (atsidaro iš mokytojo skydo mygtuku „Ekranas“)
 
