@@ -106,6 +106,8 @@ var RK = (function () {
   function conceptCard(id, prefix) { var g = gloss(id); if (!g) return ''; return '<div class="concept"><span class="tiny mono">' + (prefix || 'EKONOMIKOS SĄVOKA') + '</span><br><b>' + esc(g.t) + '</b><p class="small" style="margin:4px 0 0">' + esc(g.d) + '</p></div>'; }
 
   function shareLink(code) { var base = location.href.split('#')[0].split('?')[0]; return base + '?kodas=' + code; }
+  /* Žmogui skaitoma nuoroda be kodo: trumpa iš config.js arba svetainės adresas. */
+  function joinUrl() { return window.TRUMPA_NUORODA || location.href.split('#')[0].split('?')[0]; }
   function qr(el, text, size) {
     if (!el) return;
     function draw() { el.innerHTML = ''; try { new QRCode(el, { text: text, width: size || 180, height: size || 180, colorDark: '#192D35', colorLight: '#F7F5EF' }); } catch (e) { el.textContent = text; } }
@@ -118,5 +120,5 @@ var RK = (function () {
   }
   return { api: api, now: now, REMOTE: REMOTE, $: $, $$: $$, money: money, eur: eur, fmt: fmt, pct: pct, pp: pp, dec: dec, mmss: mmss, esc: esc, ic: ic, toast: toast, modal: modal, closeModal: closeModal, modalOpen: modalOpen,
     store: store, setEra: setEra, act: act, role: role, seg: seg, region: region, eventDef: eventDef, gloss: gloss, sound: sound, muteBtn: muteBtn, glossary: glossary, setUnlocked: setUnlocked, conceptCard: conceptCard,
-    shareLink: shareLink, qr: qr, boot: boot };
+    shareLink: shareLink, joinUrl: joinUrl, qr: qr, boot: boot };
 })();
